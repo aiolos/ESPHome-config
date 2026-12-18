@@ -1,0 +1,74 @@
+esphome:
+  name: display
+  friendly_name: display
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+  level: DEBUG
+
+api:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# LCD bus I2C
+i2c:
+  sda: GPIO5
+  scl: GPIO6
+  scan: true
+  id: bus_a
+  frequency: 800kHz
+
+time:
+  - platform: sntp
+    id: current_time
+
+# Display settings
+display:
+  - platform: ssd1306_i2c
+    id: my_display
+    model: "SSD1306 72x40"
+    rotation: 0
+    update_interval: 1s
+#    offset_y: 0
+#    offset_x: 0
+#    invert: false
+#    address: 0x3C
+    lambda: |-
+      it.strftime(4, 1, id(font1), "%H:%M", id(current_time).now());
+      it.strftime(7, 23, id(font2), "%d-%m-%y",id(current_time).now());
+      if (id(current_time).now().second % 2 == 0) {
+        it.horizontal_line(0, 39, 72);
+      }
+      //it.printf(30, 18, id(my_font), "%s", id(oledtext).state.c_str());
+
+font:
+  - id: font1
+    file: "gfonts://Roboto"
+    size: 25
+  - id: font2
+    file: "gfonts://Roboto"
+    size: 13
+  - file: "gfonts://Roboto"
+    id: my_font
+    size: 16
+
+
+text_sensor:
+  - platform: homeassistant
+    name: "oledtext"
+    entity_id: input_text.oled_display
+    id: oledtext
+    on_value:
+      then:
+        - component.update: my_display

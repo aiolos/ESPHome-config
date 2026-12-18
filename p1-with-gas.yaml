@@ -1,6 +1,7 @@
 esphome:
   name: p1
-  platform: ESP8266
+
+esp8266:
   board: d1_mini
 
 dsmr:
@@ -76,8 +77,8 @@ ota:
   #password: "SomeOtaPassword"
 
 wifi:
-  ssid: YourSSID
-  password: YourPassword
+  #ssid: YourSSID
+  #password: YourPassword
 
   # Enable fallback hotspot (captive portal) in case wifi connection fails
   ap:
